@@ -1,0 +1,70 @@
+@model IEnumerable<HabitDto>
+@{
+    ViewData["Title"] = "My Habits";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>My Habits</h2>
+    <a asp-action="Create" class="btn btn-success">Create New Habit</a>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Current Streak</th>
+                    <th>Longest Streak</th>
+                    <th>Completion Rate</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var habit in Model)
+                {
+                    <tr>
+                        <td>@habit.Name</td>
+                        <td>@habit.Description</td>
+                        <td>
+                            <span class="badge bg-success">@habit.CurrentStreak days</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">@habit.LongestStreak days</span>
+                        </td>
+                        <td>@habit.CompletionRate%</td>
+                        <td>
+                            @if (habit.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@habit.Id" class="btn btn-sm btn-primary">View</a>
+                            <a asp-action="Edit" asp-route-id="@habit.Id" class="btn btn-sm btn-warning">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@habit.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this habit?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <h4>No habits found</h4>
+        <p>Start tracking your habits by creating your first one!</p>
+        <a asp-action="Create" class="btn btn-success">Create Habit</a>
+    </div>
+}
+

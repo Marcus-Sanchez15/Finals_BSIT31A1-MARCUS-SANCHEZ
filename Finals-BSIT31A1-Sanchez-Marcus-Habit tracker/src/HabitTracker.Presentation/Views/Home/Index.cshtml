@@ -1,0 +1,52 @@
+@model IEnumerable<HabitDto>
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome to Habit Tracker</h1>
+    <p class="lead">Track your daily habits and build consistency</p>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-12">
+        <h2>Your Habits</h2>
+        @if (Model != null && Model.Any())
+        {
+            <div class="row">
+                @foreach (var habit in Model)
+                {
+                    <div class="col-md-4 mb-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">@habit.Name</h5>
+                                <p class="card-text">@habit.Description</p>
+                                <div class="mb-2">
+                                    <span class="badge bg-success">Current Streak: @habit.CurrentStreak days</span>
+                                    <span class="badge bg-info">Longest: @habit.LongestStreak days</span>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-muted">Completion Rate: @habit.CompletionRate%</small>
+                                </div>
+                                <a href="@Url.Action("Details", "Habits", new { id = habit.Id })" class="btn btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                <p>No habits yet. <a asp-controller="Habits" asp-action="Create">Create your first habit</a> to get started!</p>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12 text-center">
+        <a asp-controller="Habits" asp-action="Create" class="btn btn-success btn-lg">Create New Habit</a>
+    </div>
+</div>
+

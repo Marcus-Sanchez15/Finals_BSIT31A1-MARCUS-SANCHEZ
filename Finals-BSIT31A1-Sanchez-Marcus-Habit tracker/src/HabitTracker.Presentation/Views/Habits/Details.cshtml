@@ -1,0 +1,137 @@
+@model HabitDto
+@{
+    ViewData["Title"] = "Habit Details";
+    var chartData = ViewBag.ChartData as ProgressChartData;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>@Model.Name</h2>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Description</h5>
+                <p class="card-text">@(string.IsNullOrEmpty(Model.Description) ? "No description provided." : Model.Description)</p>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <h3 class="text-success">@Model.CurrentStreak</h3>
+                        <p class="text-muted">Current Streak (days)</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h3 class="text-info">@Model.LongestStreak</h3>
+                        <p class="text-muted">Longest Streak (days)</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h3 class="text-primary">@Model.TotalCompletions</h3>
+                        <p class="text-muted">Total Completions</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h3 class="text-warning">@Model.CompletionRate%</h3>
+                        <p class="text-muted">Completion Rate</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Progress Chart (Last 30 Days)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="progressChart" width="400" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="ToggleCompletion" method="post" class="mb-3">
+                    <input type="hidden" name="habitId" value="@Model.Id" />
+                    <input type="hidden" name="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" name="isCompleted" value="true" />
+                    <button type="submit" class="btn btn-success btn-block w-100">Mark Today Complete</button>
+                </form>
+                <form asp-action="ToggleCompletion" method="post">
+                    <input type="hidden" name="habitId" value="@Model.Id" />
+                    <input type="hidden" name="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" name="isCompleted" value="false" />
+                    <button type="submit" class="btn btn-warning btn-block w-100">Mark Today Incomplete</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Habit Info</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Created:</strong> @Model.CreatedDate.ToString("MMM dd, yyyy")</p>
+                <p><strong>Status:</strong> 
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Inactive</span>
+                    }
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        var chartData = @Html.Raw(Json.Serialize(chartData));
+        
+        if (chartData && chartData.labels) {
+            var ctx = document.getElementById('progressChart').getContext('2d');
+            var progressChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [{
+                        label: 'Completed',
+                        data: chartData.completedData,
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}
+

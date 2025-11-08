@@ -1,0 +1,33 @@
+@model HabitDto
+@{
+    ViewData["Title"] = "Edit Habit";
+}
+
+<h2>Edit Habit</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <div class="form-group mb-3">
+                <label for="name" class="form-label">Habit Name *</label>
+                <input type="text" class="form-control" id="name" name="name" value="@Model.Name" required maxlength="200" />
+            </div>
+            <div class="form-group mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea class="form-control" id="description" name="description" rows="3" maxlength="1000">@Model.Description</textarea>
+            </div>
+            <div class="form-group mb-3">
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="isActive" name="isActive" value="true" @(Model.IsActive ? "checked" : "") />
+                    <label class="form-check-label" for="isActive">Active</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">Update Habit</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
